@@ -116,3 +116,7 @@ def main() -> None:
         )
     seed(args.db)
     print(f"Seeded {len(DEMO_REQUESTS)} demo requests into {args.db}")
+
+
+if __name__ == "__main__":
+    main()
