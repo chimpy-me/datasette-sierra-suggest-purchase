@@ -34,6 +34,10 @@ plugins:
     # POC uses "report" - violations are recorded but don't block
     rule_mode: "report"
 
+    # HTTPS/cookie posture for tailnet demo (Tailscale terminates TLS).
+    cookie_secure: true
+    enforce_https: false
+
     # Rules configuration (POC minimal - just rate limit)
     rules:
       rate_limit:
