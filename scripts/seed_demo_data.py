@@ -45,7 +45,7 @@ DEMO_REQUESTS: list[tuple[str, str, str]] = [
     (
         "05-amazon-url",
         "ebook",
-        "https://www.amazon.com/dp/9780385550932",
+        "https://www.amazon.com/dp/9780593686867",
     ),
 ]
 
