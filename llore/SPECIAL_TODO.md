@@ -1,0 +1,5 @@
+# Special TODO List
+
+This is a special TODO list for tasks that don't fit into the regular task lists for specific features or releases. These tasks may be related to maintenance, documentation, or other non-feature work that is important for the overall health of the project. Some would just be neat to build features for.
+
+2026-01-24 WISH: Maybe, as part of the assessment of the patron's request, the bot/we could consider aspects like where the patron's home address is located, or some other specific attribute of the patron's record. For example, perhaps extra weight could be given to the patron's request to purchase a title, or an item added to the library's collection if they could benefit from it's use. Another e.g. perhaps bayesian inference could be used to assess the likelihood of the patron's request being fulfilled based on historical data. This would be a more complex feature, but could add significant value to the request assessment process. Perhaps just a summary of the patrons library usage history could be included in the assessment to help inform the decision-making process for staff.
