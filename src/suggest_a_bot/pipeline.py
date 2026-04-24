@@ -382,7 +382,6 @@ class OpenLibraryEnrichmentStage(PipelineStage):
             author = evidence.extracted.author_guess
 
             if not self.config.openlibrary.allow_pii:
-                isbn = scrub_pii(isbn)
                 title = scrub_pii(title)
                 author = scrub_pii(author)
 

@@ -1,0 +1,12 @@
+session_name: suggest-purchase
+start_directory: ~/dev/datasette-sierra-suggest-purchase
+windows:
+  - window_name: claude
+    start_directory: ~/dev/datasette-sierra-suggest-purchase
+    focus: true
+    panes:
+      - shell_command: ''
+  - window_name: shell
+    start_directory: ~/dev/datasette-sierra-suggest-purchase
+    panes:
+      - shell_command: ''

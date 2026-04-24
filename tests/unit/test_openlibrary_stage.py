@@ -345,6 +345,41 @@ class TestOpenLibraryEnrichmentStage:
         assert ol_events[0].payload["match_confidence"] == "high"
 
     @pytest.mark.asyncio
+    async def test_isbn_not_scrubbed_as_pii(self, db_path, mock_ol_client):
+        """ISBN-13 must pass through to lookup_isbn unredacted.
+
+        Regression: the credit-card PII pattern \\b\\d{12,16}\\b matches every
+        ISBN-13, causing the ISBN lookup URL to hit /isbn/[redacted].json and
+        silently falling back to a title search against the wrong book.
+        """
+        evidence = make_evidence_packet(isbn=["9780593686867"])
+        seed_test_request(
+            db_path,
+            evidence_packet=evidence,
+            catalog_match="none",
+            catalog_checked_ts="2024-01-01T00:00:00Z",
+        )
+
+        mock_ol_client.lookup_isbn.return_value = OpenLibraryEdition(
+            key="/books/OL999M",
+            title="James",
+            isbn_13=["9780593686867"],
+            works=[],
+        )
+        mock_ol_client.get_cover_url.return_value = None
+
+        config = BotConfig()
+        assert config.openlibrary.allow_pii is False  # default; bug only triggers here
+        db = BotDatabase(db_path)
+        stage = OpenLibraryEnrichmentStage(config, db, ol_client=mock_ol_client)
+
+        request = db.get_request("req1")
+        assert request is not None
+        await stage.process(request)
+
+        mock_ol_client.lookup_isbn.assert_called_once_with("9780593686867")
+
+    @pytest.mark.asyncio
     async def test_process_without_evidence_packet(self, db_path, mock_ol_client):
         """Should skip gracefully when no evidence packet."""
         seed_test_request(
