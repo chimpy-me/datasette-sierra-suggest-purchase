@@ -55,9 +55,12 @@ def seed(db_path: Path) -> None:
     conn = sqlite3.connect(db_path)
     try:
         # Idempotency: wipe any prior demo rows (and their events).
-        demo_ids = [row[0] for row in conn.execute(
-            "SELECT request_id FROM purchase_requests WHERE request_id LIKE 'demo:%'"
-        )]
+        demo_ids = [
+            row[0]
+            for row in conn.execute(
+                "SELECT request_id FROM purchase_requests WHERE request_id LIKE 'demo:%'"
+            )
+        ]
         if demo_ids:
             placeholders = ",".join("?" for _ in demo_ids)
             conn.execute(
@@ -106,14 +109,14 @@ def seed(db_path: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--db", type=Path, default=Path("suggest_purchase.db"),
+        "--db",
+        type=Path,
+        default=Path("suggest_purchase.db"),
         help="Path to suggest_purchase.db",
     )
     args = parser.parse_args()
     if not args.db.exists():
-        raise SystemExit(
-            f"DB not found: {args.db}. Run scripts/init_db.py first."
-        )
+        raise SystemExit(f"DB not found: {args.db}. Run scripts/init_db.py first.")
     seed(args.db)
     print(f"Seeded {len(DEMO_REQUESTS)} demo requests into {args.db}")
 

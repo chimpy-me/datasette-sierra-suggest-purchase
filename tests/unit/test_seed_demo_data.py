@@ -40,10 +40,7 @@ def test_seed_writes_submitted_event_per_request(tmp_path: Path) -> None:
 
     conn = sqlite3.connect(db)
     try:
-        request_ids = {
-            row[0]
-            for row in conn.execute("SELECT request_id FROM purchase_requests")
-        }
+        request_ids = {row[0] for row in conn.execute("SELECT request_id FROM purchase_requests")}
         event_request_ids = {
             row[0]
             for row in conn.execute(
@@ -83,9 +80,7 @@ def test_seed_contains_duplicate_isbn_for_request_three(tmp_path: Path) -> None:
     try:
         raw_queries = [
             row[0]
-            for row in conn.execute(
-                "SELECT raw_query FROM purchase_requests ORDER BY created_ts"
-            )
+            for row in conn.execute("SELECT raw_query FROM purchase_requests ORDER BY created_ts")
         ]
     finally:
         conn.close()
