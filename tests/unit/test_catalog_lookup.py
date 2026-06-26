@@ -465,6 +465,52 @@ class TestCatalogLookupStage:
         assert result.data is not None
         assert result.data["skipped"] is True
 
+    @pytest.mark.asyncio
+    async def test_process_no_catalog_client_skips_cleanly(self, db_path):
+        """Stage with no injected catalog client must degrade cleanly.
+
+        Regression guard for the Task D2 dead-fallback: before the fix,
+        _get_sierra_client() would construct a live SierraClient (which has no
+        catalog methods post-D2) and CatalogSearcher would swallow an
+        AttributeError on every search call, making the 'skipping catalog dedup'
+        log in app.py a lie.
+
+        After the fix: None is returned, the stage short-circuits to a clean
+        skip (no live SierraClient constructed, no AttributeError, catalog_match
+        stays none).
+        """
+        evidence = make_evidence_packet(isbn=["9780306406157"])
+        seed_test_request(db_path, evidence_packet=evidence)
+
+        config = BotConfig()
+        db = BotDatabase(db_path)
+        # No catalog client injected — this is the production path when the
+        # mart is unavailable / not configured.
+        stage = CatalogLookupStage(config, db)
+
+        # Confirm no client is held
+        assert stage._sierra_client is None
+
+        request = db.get_request("req1")
+        assert request is not None
+        result = await stage.process(request)
+
+        # Must succeed (non-fatal skip), never raise
+        assert result.success is True
+        assert result.data is not None
+        assert result.data["skipped"] is True
+        assert result.data["match"] == "none"
+
+        # The skip must be recorded as a proper event (not a failure)
+        events = db.get_events("req1")
+        catalog_events = [
+            e for e in events if e.event_type == EventType.BOT_CATALOG_CHECKED.value
+        ]
+        assert len(catalog_events) == 1
+        assert catalog_events[0].payload is not None
+        assert catalog_events[0].payload["skipped"] is True
+        assert catalog_events[0].payload["reason"] == "no_catalog_client"
+
 
 class TestPipelineWithCatalogStage:
     """Test full pipeline with catalog lookup."""

@@ -145,18 +145,16 @@ class CatalogLookupStage(PipelineStage):
         return self.config.stages.catalog_lookup
 
     def _get_sierra_client(self):
-        """Get or create Sierra client."""
-        if self._sierra_client is not None:
-            return self._sierra_client
+        """Return the injected catalog client, or None if none was provided.
 
-        # Import here to avoid circular dependency
-        from datasette_suggest_purchase.plugin import SierraClient
-
-        return SierraClient(
-            base_url=self.config.sierra.api_base,
-            client_key=self.config.sierra.client_key,
-            client_secret=self.config.sierra.client_secret,
-        )
+        Note: the live SierraClient no longer carries catalog methods
+        (search_by_isbn / search_by_title_author / get_item_availability were
+        retired in Task D2 — those live in MartCatalogClient now).
+        Constructing a live SierraClient here would hand CatalogSearcher a
+        client with no catalog methods, causing swallowed AttributeErrors on
+        every row.  Return None so the caller can short-circuit cleanly.
+        """
+        return self._sierra_client
 
     async def process(self, request: PurchaseRequest) -> StageResult:
         """
@@ -204,6 +202,24 @@ class CatalogLookupStage(PipelineStage):
 
             # Execute search
             sierra_client = self._get_sierra_client()
+            if sierra_client is None:
+                logger.info(
+                    f"No catalog client for {request.request_id}, skipping catalog lookup"
+                )
+                self.db.add_event(
+                    request.request_id,
+                    EventType.BOT_CATALOG_CHECKED,
+                    payload={
+                        "match": "none",
+                        "skipped": True,
+                        "reason": "no_catalog_client",
+                    },
+                )
+                return StageResult(
+                    success=True,
+                    message="Skipped: no catalog client available",
+                    data={"match": "none", "skipped": True},
+                )
             searcher = CatalogSearcher(sierra_client)
             candidate_sets = await searcher.search(evidence)
 

@@ -6,6 +6,7 @@ suggest_a_bot.catalog.CatalogSearcher consumes it as-is.
 from __future__ import annotations
 
 import sqlite3
+from urllib.parse import quote as _url_quote
 
 
 def _fts_escape(text: str) -> str:
@@ -19,7 +20,10 @@ class MartCatalogClient:
         self.db_path = db_path
 
     def _con(self) -> sqlite3.Connection:
-        con = sqlite3.connect(f"file:{self.db_path}?mode=ro", uri=True)
+        # Percent-encode the path so spaces and other special characters in the
+        # filesystem path don't break the SQLite URI.  Forward-slashes are safe.
+        uri = "file:{}?mode=ro".format(_url_quote(str(self.db_path), safe="/"))
+        con = sqlite3.connect(uri, uri=True)
         con.row_factory = sqlite3.Row
         return con
 

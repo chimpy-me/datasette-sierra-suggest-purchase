@@ -38,4 +38,3 @@ htmlcov/
 
 # Catalog holdings mart (generated artifact — never commit; sync via sync-catalog.sh)
 catalog_holdings.sqlite*
-*.sqlite
