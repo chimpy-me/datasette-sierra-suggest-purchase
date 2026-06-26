@@ -71,6 +71,7 @@ async def test_well_known_discovery_is_public_and_pii_free(feed_datasette):
     assert doc["feed_url"] == "/.well-known/suggestions/feed"
     assert "cadence_seconds" in doc
     assert "patron_record_id" not in resp.text
+    assert set(doc.keys()) == {"schema_version", "cadence_seconds", "leaf_id", "feed_url"}
 
 
 @pytest.mark.asyncio
@@ -90,8 +91,9 @@ async def test_feed_keyset_paging_and_shape(feed_datasette):
     assert page["leaf_id"] == "branch-main"
     assert len(page["rows"]) == 1
     row = page["rows"][0]
-    assert set(row) >= {"suggestion_id", "feed_seq", "submitted_at",
-                        "patron_record_id", "raw_query", "leaf_id"}
+    assert set(row) == {"suggestion_id", "feed_seq", "submitted_at",
+                        "patron_record_id", "raw_query", "format_preference",
+                        "patron_notes", "leaf_id"}
     assert page["next_since"] == row["feed_seq"]
     # next page resumes after the cursor
     resp2 = await _get(feed_datasette,
