@@ -1,9 +1,40 @@
 """Shared pytest fixtures for suggest-a-purchase tests."""
 
+import sqlite3
+
 import pytest
 from datasette.app import Datasette
 
 from datasette_suggest_purchase.migrations import run_migrations
+
+
+@pytest.fixture
+def holdings_mart(tmp_path):
+    """A tiny catalog holdings SQLite in the Phase-A schema."""
+    p = tmp_path / "catalog_holdings.sqlite"
+    s = sqlite3.connect(p)
+    s.execute(
+        "create table works(work_key text, title text, author text, "
+        "first_pub_year int, formats text, editions int, copies int, available_copies int)"
+    )
+    s.execute(
+        "insert into works values "
+        "('W-DUNE','Dune','Herbert, Frank',1965,'a',2,4,2),"
+        "('W-PAM','Obscure Pamphlet','Nobody',2001,'a',1,1,0)"
+    )
+    s.execute("create table work_isbn(isbn text, work_key text)")
+    s.execute(
+        "insert into work_isbn values ('9780441172719','W-DUNE'),('9780441013593','W-DUNE')"
+    )
+    s.execute("create index idx_work_isbn on work_isbn(isbn)")
+    s.execute(
+        "create virtual table works_fts using fts5"
+        "(title, author, content='works', content_rowid='rowid')"
+    )
+    s.execute("insert into works_fts(rowid,title,author) select rowid,title,author from works")
+    s.commit()
+    s.close()
+    return str(p)
 
 
 @pytest.fixture
