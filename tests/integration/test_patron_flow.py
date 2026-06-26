@@ -245,6 +245,16 @@ class TestSubmission:
         assert response.status_code == 302
         assert response.headers.get("location") == "/suggest-purchase"
 
+    async def test_submit_page_has_dedup_panel(self, datasette, actor_cookie):
+        """Submit page includes the catalog-dedup panel and lookup JS."""
+        response = await datasette.client.get(
+            "/suggest-purchase",
+            cookies={"ds_actor": actor_cookie},
+        )
+        assert response.status_code == 200
+        assert "catalog-lookup" in response.text       # the JS calls our route
+        assert "already own" in response.text.lower()  # the panel copy
+
 
 class TestMyRequests:
     """Tests for the My Requests page."""

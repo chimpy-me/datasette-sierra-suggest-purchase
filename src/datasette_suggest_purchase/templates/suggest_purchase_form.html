@@ -20,6 +20,32 @@
     <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
     <label for="query">What would you like us to consider purchasing?</label>
     <input type="text" id="query" name="query" required placeholder="Enter title, author, ISBN, or describe what you're looking for">
+    <div id="catalog-dedup" class="dedup-panel" hidden
+         aria-live="polite" role="status"></div>
+    <script>
+    (function () {
+      var input = document.querySelector('[name="query"]');
+      var panel = document.getElementById('catalog-dedup');
+      if (!input || !panel) return;
+      var t;
+      input.addEventListener('input', function () {
+        clearTimeout(t);
+        var q = input.value.trim();
+        if (q.length < 4) { panel.hidden = true; return; }
+        t = setTimeout(function () {
+          fetch('/-/suggest-purchase/catalog-lookup?q=' + encodeURIComponent(q))
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (!d.owned) { panel.hidden = true; return; }
+              var top = d.hits[0];
+              panel.hidden = false;
+              panel.textContent = 'We may already own this: "' + top.title +
+                '" — ' + top.available_copies + ' of ' + top.copies + ' available.';
+            }).catch(function () { panel.hidden = true; });
+        }, 250);
+      });
+    })();
+    </script>
     <p class="help-text">You can enter an ISBN, title and author, or a description of what you're looking for.</p>
 
     <label for="format">Preferred Format (optional)</label>
