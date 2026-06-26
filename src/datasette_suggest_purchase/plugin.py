@@ -44,6 +44,8 @@ def get_plugin_config(datasette) -> dict[str, Any]:
         "suggest_leaf_id": config.get("suggest_leaf_id", "leaf-unknown"),
         "suggest_feed_token": config.get("suggest_feed_token", None),
         "suggest_cadence_seconds": config.get("suggest_cadence_seconds", 300),
+        # Catalog dedup mart (Task C1) — optional filesystem path to bundled SQLite
+        "catalog_mart_path": config.get("catalog_mart_path", None),
     }
 
 
@@ -243,6 +245,11 @@ def get_db_path(datasette) -> Path:
     """Get the path to the suggest_purchase database."""
     config = get_plugin_config(datasette)
     return Path(config["suggest_db_path"])
+
+
+def get_catalog_mart_path(datasette) -> str | None:
+    """Filesystem path to the bundled catalog holdings SQLite, or None if unset."""
+    return get_plugin_config(datasette).get("catalog_mart_path")
 
 
 def ensure_db_exists(db_path: Path) -> None:
@@ -1119,6 +1126,7 @@ async def staff_request_update(request: Request, datasette) -> Response:
 @hookimpl
 def register_routes():
     """Register plugin routes with Datasette."""
+    from datasette_suggest_purchase.catalog_lookup import catalog_lookup
     from datasette_suggest_purchase.feed import suggestions_feed, well_known_suggestions
 
     return [
@@ -1134,6 +1142,8 @@ def register_routes():
         (r"^/suggest-purchase/staff-logout$", staff_logout),
         (r"^/suggest-purchase/staff/test-openlibrary$", staff_test_openlibrary),
         (r"^/-/suggest-purchase/request/(?P<request_id>[^/]+)/update$", staff_request_update),
+        # Catalog dedup lookup (Task C1)
+        (r"^/-/suggest-purchase/catalog-lookup$", catalog_lookup),
         # Hub-pull contribution feed routes
         (r"^/\.well-known/suggestions$", well_known_suggestions),
         (r"^/\.well-known/suggestions/feed$", suggestions_feed),

@@ -64,12 +64,17 @@ class MartCatalogClient:
         terms = " ".join(t for t in (title, author) if t)
         if not terms.strip():
             return {"total": 0, "start": 0, "entries": []}
+        fts_query = _fts_escape(terms)
+        if not fts_query:
+            # All input tokens were FTS5 special chars (e.g. only double-quotes);
+            # an empty MATCH string raises OperationalError — return empty instead.
+            return {"total": 0, "start": 0, "entries": []}
         con = self._con()
         try:
             rows = con.execute(
                 "select w.* from works_fts f join works w on w.rowid=f.rowid "
                 "where works_fts match ? order by rank limit ?",
-                (_fts_escape(terms), limit),
+                (fts_query, limit),
             ).fetchall()
             entries = [
                 self._work_to_bib(r, self._isbns_for(con, r["work_key"])) for r in rows
