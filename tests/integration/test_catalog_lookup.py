@@ -68,3 +68,26 @@ async def test_catalog_lookup_empty_query_is_graceful(holdings_mart):
     r = await ds.client.get("/-/suggest-purchase/catalog-lookup?q=")
     assert r.status_code == 200
     assert r.json() == {"hits": [], "owned": False}
+
+
+@pytest.mark.asyncio
+async def test_catalog_lookup_missing_mart_degrades_gracefully(tmp_path):
+    """A configured-but-missing mart file must return 200 + empty hits, not 500.
+
+    This is the broken-mart guard (Task C3): if catalog_mart_path is set but
+    the file doesn't exist (or is corrupt), the route degrades gracefully so
+    the patron submission flow is never blocked by a bad deploy artifact.
+    """
+    nonexistent = str(tmp_path / "does_not_exist.sqlite")
+    ds = Datasette(
+        memory=True,
+        metadata={
+            "plugins": {
+                "datasette-suggest-purchase": {"catalog_mart_path": nonexistent}
+            }
+        },
+    )
+    await ds.invoke_startup()
+    r = await ds.client.get("/-/suggest-purchase/catalog-lookup?q=anything")
+    assert r.status_code == 200
+    assert r.json() == {"hits": [], "owned": False}

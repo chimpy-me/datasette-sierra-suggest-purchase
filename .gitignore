@@ -29,6 +29,13 @@ htmlcov/
 # Demo runtime logs
 .demo-logs/
 
+# Git worktrees
+.worktrees/
+
 # uv
 # we need to commit uv.lock to ensure consistent dependencies for CI/CD
 # uv.lock
+
+# Catalog holdings mart (generated artifact — never commit; sync via sync-catalog.sh)
+catalog_holdings.sqlite*
+*.sqlite

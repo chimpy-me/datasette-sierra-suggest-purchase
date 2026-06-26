@@ -38,6 +38,9 @@ plugins:
     cookie_secure: true
     enforce_https: false
 
+    # Catalog holdings mart (relative to repo root; sync via ./sync-catalog.sh)
+    catalog_mart_path: "catalog_holdings.sqlite"
+
     # Rules configuration (POC minimal - just rate limit)
     rules:
       rate_limit:
