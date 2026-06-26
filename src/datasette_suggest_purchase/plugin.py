@@ -40,6 +40,10 @@ def get_plugin_config(datasette) -> dict[str, Any]:
         "bot": config.get("bot", {}),
         "cookie_secure": config.get("cookie_secure", False),
         "enforce_https": config.get("enforce_https", False),
+        # Hub-pull contribution feed settings (Task 1)
+        "suggest_leaf_id": config.get("suggest_leaf_id", "leaf-unknown"),
+        "suggest_feed_token": config.get("suggest_feed_token", None),
+        "suggest_cadence_seconds": config.get("suggest_cadence_seconds", 300),
     }
 
 
@@ -1115,6 +1119,8 @@ async def staff_request_update(request: Request, datasette) -> Response:
 @hookimpl
 def register_routes():
     """Register plugin routes with Datasette."""
+    from datasette_suggest_purchase.feed import suggestions_feed, well_known_suggestions
+
     return [
         # Patron routes
         (r"^/suggest-purchase$", suggest_purchase_index),
@@ -1128,6 +1134,9 @@ def register_routes():
         (r"^/suggest-purchase/staff-logout$", staff_logout),
         (r"^/suggest-purchase/staff/test-openlibrary$", staff_test_openlibrary),
         (r"^/-/suggest-purchase/request/(?P<request_id>[^/]+)/update$", staff_request_update),
+        # Hub-pull contribution feed routes
+        (r"^/\.well-known/suggestions$", well_known_suggestions),
+        (r"^/\.well-known/suggestions/feed$", suggestions_feed),
     ]
 
 

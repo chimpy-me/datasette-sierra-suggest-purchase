@@ -112,6 +112,9 @@ class PurchaseRequest:
     openlibrary_enrichment_json: str | None = None
     openlibrary_checked_ts: str | None = None
 
+    # Hub-pull contribution feed (Task 1)
+    feed_seq: int | None = None
+
     @property
     def evidence_packet(self) -> dict | None:
         """Parse evidence_packet_json."""
