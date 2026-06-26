@@ -41,6 +41,16 @@ plugins:
     # Catalog holdings mart (relative to repo root; sync via ./sync-catalog.sh)
     catalog_mart_path: "catalog_holdings.sqlite"
 
+    # Leaf↔hub contribution feed. The chimpy-lake hub pulls
+    # /.well-known/suggestions/feed (token-gated, keyset by feed_seq). suggest_leaf_id
+    # stamps every contributed row and keys hub idempotency (leaf_id, suggestion_id).
+    # suggest_feed_token is a shared secret with the hub's SUGGESTIONS_LEAVES; it is
+    # supplied at serve time via $env so it never lands in git.
+    suggest_leaf_id: "branch-main"
+    suggest_feed_token:
+      $env: SUGGEST_FEED_TOKEN
+    suggest_cadence_seconds: 300
+
     # Rules configuration (POC minimal - just rate limit)
     rules:
       rate_limit:
