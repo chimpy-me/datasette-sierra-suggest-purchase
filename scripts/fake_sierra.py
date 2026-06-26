@@ -44,6 +44,21 @@ FAKE_PATRONS = {
         "home_library": "BRANCH2",
         "name": "Staff Test User",
     },
+    # Friendly demo identifiers (barcode field accepts any string; no format check).
+    "customer1": {
+        "pin": "1111",
+        "patron_record_id": 100011,
+        "ptype": 3,
+        "home_library": "MAIN",
+        "name": "Demo Customer One",
+    },
+    "customer2": {
+        "pin": "2222",
+        "patron_record_id": 100012,
+        "ptype": 3,
+        "home_library": "BRANCH1",
+        "name": "Demo Customer Two",
+    },
 }
 
 # Simple token store (in-memory)
